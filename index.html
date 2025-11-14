@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula Interativa: Estruturas de Dados em C</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --secondary: #1e3a8a;
+            --accent: #ea580c;
+            --dark: #0f172a;
+            --light: #f1f5f9;
+            --success: #15803d;
+            --warning: #d97706;
+            --danger: #b91c1c;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 64, 175, 0.3);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .nav-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            position: relative;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre;
+        }
+
+        .code-block::before {
+            content: 'C';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .keyword { color: #f472b6; }
+        .type { color: #60a5fa; }
+        .function { color: #34d399; }
+        .string { color: #fbbf24; }
+        .comment { color: #64748b; font-style: italic; }
+        .number { color: #f87171; }
+        .preprocessor { color: #a78bfa; }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-field label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .input-field input, .input-field select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field input:focus, .input-field select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 64, 175, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .schedule-cell {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .schedule-cell:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .schedule-cell.occupied {
+            background: linear-gradient(135deg, #15803d, #16a34a);
+            color: white;
+        }
+
+        .schedule-cell.empty {
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        .quiz-container {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .quiz-question {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background: #d1fae5;
+            border-color: var(--success);
+        }
+
+        .quiz-option.incorrect {
+            background: #fee2e2;
+            border-color: var(--danger);
+        }
+
+        .concept-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .concept-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .concept-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #3b82f6;
+        }
+
+        .tip-title {
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tip-icon {
+            font-size: 1.5em;
+        }
+
+        .animal-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .animal-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .animal-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(30, 64, 175, 0.2);
+        }
+
+        .animal-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .animal-info {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .achievement {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            z-index: 1002;
+        }
+
+        .achievement.show {
+            transform: translateX(0);
+        }
+
+        .achievement-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .achievement-text {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .navigation {
+                justify-content: center;
+            }
+            
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            top: 0;
+            left: 0;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.05);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-100px) rotate(120deg);
+            }
+            66% {
+                transform: translateY(100px) rotate(240deg);
+            }
+        }
+
+        .scroll-to-top {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        .scroll-to-top.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .scroll-to-top:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape" style="width: 80px; height: 80px; border-radius: 50%; top: 10%; left: 10%; animation-delay: 0s;"></div>
+        <div class="shape" style="width: 120px; height: 120px; border-radius: 30%; top: 70%; left: 80%; animation-delay: 3s;"></div>
+        <div class="shape" style="width: 60px; height: 60px; border-radius: 50%; top: 40%; left: 50%; animation-delay: 6s;"></div>
+        <div class="shape" style="width: 100px; height: 100px; border-radius: 20%; top: 80%; left: 20%; animation-delay: 9s;"></div>
+    </div>
+
+    <div class="scroll-to-top" id="scrollToTop" onclick="scrollToTop()">
+        ↑
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🚀 Aula Interativa: Estruturas de Dados em C</h1>
+            <p class="subtitle">Clinica Veterinária Digital - Domine Structs, Vetores, Matrizes e Ponteiros</p>
+            <div class="navigation">
+                <button class="nav-btn active" onclick="showSection('intro')">📚 Introdução</button>
+                <button class="nav-btn" onclick="showSection('structs')">🏗️ Structs</button>
+                <button class="nav-btn" onclick="showSection('vetores')">📊 Vetores</button>
+                <button class="nav-btn" onclick="showSection('matrizes')">🔢 Matrizes</button>
+                <button class="nav-btn" onclick="showSection('ponteiros')">👆 Ponteiros</button>
+                <button class="nav-btn" onclick="showSection('pratica')">💻 Prática</button>
+                <button class="nav-btn" onclick="showSection('quiz')">🎯 Quiz</button>
+            </div>
+        </header>
+
+        <section id="intro" class="section active">
+            <h2>🎯 Bem-vindo à Aula Interativa!</h2>
+            <p style="font-size: 1.1em; line-height: 1.8; margin: 20px 0;">
+                Hoje vamos criar um sistema completo para uma clínica veterinária! Você será o protagonista 
+                do seu aprendizado, construindo passo a passo um programa em C que gerencia agendamentos 
+                de consultas para animais de estimação.
+            </p>
+
+            <div class="concept-card">
+                <div class="concept-title">🎯 Nosso Objetivo</div>
+                <p>Desenvolver um sistema que cadastra animais, organiza agendamentos em uma matriz 
+                semanal e otimiza o uso de memória com ponteiros. Você vai aprender na prática como 
+                essas estruturas de dados funcionam juntas!</p>
+            </div>
+
+            <div class="tip-box">
+                <div class="tip-title">
+                    <span class="tip-icon">💡</span>
+                    Dica do Professor
+                </div>
+                <p>Esta aula foi desenhada para ser hands-on. Participe ativamente, experimente os 
+                exemplos interativos e não tenha medo de errar. A programação se aprende praticando!</p>
+            </div>
+
+            <h3 style="margin-top: 30px; color: var(--primary);">📋 O que vamos construir hoje:</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding: 20px; border-radius: 10px;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">🐕</div>
+                    <strong>Cadastro de Animais</strong>
+                    <p style="color: #64748b; margin-top: 5px;">Nome, espécie, idade e peso</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 20px; border-radius: 10px;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">📅</div>
+                    <strong>Agendamentos</strong>
+                    <p style="color: #64748b; margin-top: 5px;">Matriz 5x3 (dias x horários)</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #dcfce7, #bbf7d0); padding: 20px; border-radius: 10px;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">⚡</div>
+                    <strong>Otimização</strong>
+                    <p style="color: #64748b; margin-top: 5px;">Uso eficiente de memória</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="showSection('structs')">
+                    Começar Aprendizagem →
+                </button>
+            </div>
+        </section>
+
+        <section id="structs" class="section">
+            <h2>🏗️ Structs: Organizando Dados Complexos</h2>
+            
+            <div class="concept-card">
+                <div class="concept-title">O que é uma Struct?</div>
+                <p>Uma struct (estrutura) em C é como uma "caixa" que guarda diferentes tipos de dados 
+                relacionados. Pense nela como um formulário onde cada campo tem um nome e um tipo.</p>
+            </div>
+
+            <div class="code-block"><span class="comment">// Definindo uma struct para representar um animal</span>
+<span class="keyword">struct</span> <span class="type">Animal</span> {
+    <span class="type">char</span> nome[<span class="number">50</span>];        <span class="comment">// Nome do animal</span>
+    <span class="type">char</span> especie[<span class="number">30</span>];     <span class="comment">// Espécie (cão, gato, etc.)</span>
+    <span class="type">int</span> idade;             <span class="comment">// Idade em anos</span>
+    <span class="type">float</span> peso;            <span class="comment">// Peso em kg</span>
+};
+
+<span class="comment">// Declarando variáveis do tipo struct</span>
+<span class="keyword">struct</span> <span class="type">Animal</span> meuAnimal;  <span class="comment">// Um único animal</span>
+<span class="keyword">struct</span> <span class="type">Animal</span> animais[<span class="number">10</span>];  <span class="comment">// Array de 10 animais</span></div>
+
+            <div class="tip-box">
+                <div class="tip-title">
+                    <span class="tip-icon">💡</span>
+                    Analogia do Professor
+                </div>
+                <p>Uma struct é como uma ficha de paciente em uma clínica. Cada ficha tem nome, 
+                idade, peso e outras informações. Todas essas informações pertencem ao mesmo paciente!</p>
+            </div>
+
+            <h3 style="margin-top: 30px;">🎮 Experimente Interativamente:</h3>
+            <div class="interactive-demo">
+                <h4>Crie seu primeiro Animal:</h4>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Nome do Animal:</label>
+                        <input type="text" id="animalNome" placeholder="Ex: Rex">
+                    </div>
+                    <div class="input-field">
+                        <label>Espécie:</label>
+                        <input type="text" id="animalEspecie" placeholder="Ex: Cão">
+                    </div>
+                    <div class="input-field">
+                        <label>Idade:</label>
+                        <input type="number" id="animalIdade" placeholder="Ex: 3">
+                    </div>
+                    <div class="input-field">
+                        <label>Peso (kg):</label>
+                        <input type="number" step="0.1" id="animalPeso" placeholder="Ex: 15.4">
+                    </div>
+                </div>
+                <button class="btn" onclick="criarAnimal()">Criar Animal</button>
+                <div id="animalCriado" style="margin-top: 20px;"></div>
+            </div>
+
+            <h3 style="margin-top: 30px;">📝 Acessando Dados da Struct:</h3>
+            <div class="code-block"><span class="comment">// Acessando e modificando campos da struct</span>
+<span class="function">strcpy</span>(meuAnimal.nome, <span class="string">"Rex"</span>);
+<span class="function">strcpy</span>(meuAnimal.especie, <span class="string">"Cão"</span>);
+meuAnimal.idade = <span class="number">3</span>;
+meuAnimal.peso = <span class="number">15.4f</span>;
+
+<span class="comment">// Exibindo os dados</span>
+<span class="function">printf</span>(<span class="string">"Nome: %s\n"</span>, meuAnimal.nome);
+<span class="function">printf</span>(<span class="string">"Espécie: %s\n"</span>, meuAnimal.especie);
+<span class="function">printf</span>(<span class="string">"Idade: %d anos\n"</span>, meuAnimal.idade);
+<span class="function">printf</span>(<span class="string">"Peso: %.1f kg\n"</span>, meuAnimal.peso);</div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="showSection('vetores')">
+                    Avançar para Vetores →
+                </button>
+            </div>
+        </section>
+
+        <section id="vetores" class="section">
+            <h2>📊 Vetores de Structs: Múltiplos Animais</h2>
+            
+            <div class="concept-card">
+                <div class="concept-title">Vetores (Arrays) de Structs</div>
+                <p>Um vetor de structs nos permite armazenar múltiplos registros do mesmo tipo. 
+                Para nossa clínica, vamos criar um vetor que pode armazenar até 10 animais!</p>
+            </div>
+
+            <div class="code-block"><span class="comment">// Declarando um vetor de 10 animais</span>
+<span class="keyword">struct</span> <span class="type">Animal</span> animais[<span class="number">10</span>];
+<span class="type">int</span> totalAnimais = <span class="number">0</span>;  <span class="comment">// Contador de animais cadastrados</span>
+
+<span class="comment">// Função para cadastrar um animal</span>
+<span class="type">void</span> <span class="function">cadastrarAnimal</span>() {
+    <span class="keyword">if</span> (totalAnimais >= <span class="number">10</span>) {
+        <span class="function">printf</span>(<span class="string">"Limite de animais atingido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    
+    <span class="function">printf</span>(<span class="string">"\nCadastro do Animal %d:\n"</span>, totalAnimais);
+    <span class="function">printf</span>(<span class="string">"Nome: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%s"</span>, animais[totalAnimais].nome);
+    <span class="function">printf</span>(<span class="string">"Espécie: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%s"</span>, animais[totalAnimais].especie);
+    <span class="function">printf</span>(<span class="string">"Idade: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%d"</span>, &animais[totalAnimais].idade);
+    <span class="function">printf</span>(<span class="string">"Peso: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%f"</span>, &animais[totalAnimais].peso);
+    
+    totalAnimais++;
+    <span class="function">printf</span>(<span class="string">"Animal cadastrado com sucesso!\n"</span>);
+}</div>
+
+            <div class="tip-box">
+                <div class="tip-title">
+                    <span class="tip-icon">💡</span>
+                    Dica Importante
+                </div>
+                <p>Lembre-se: em C, os índices de vetores começam em 0! Então um vetor de 10 posições 
+                vai de 0 a 9. Sempre verifique os limites para evitar erros!</p>
+            </div>
+
+            <h3 style="margin-top: 30px;">🎮 Simulador de Cadastro:</h3>
+            <div class="interactive-demo">
+                <h4>Cadastro de Animais na Clínica:</h4>
+                <div id="animaisCadastrados" class="animal-list"></div>
+                <div class="input-group" style="margin-top: 20px;">
+                    <div class="input-field">
+                        <label>Nome:</label>
+                        <input type="text" id="cadNome" placeholder="Nome do animal">
+                    </div>
+                    <div class="input-field">
+                        <label>Espécie:</label>
+                        <select id="cadEspecie">
+                            <option value="Cão">Cão</option>
+                            <option value="Gato">Gato</option>
+                            <option value="Pássaro">Pássaro</option>
+                            <option value="Coelho">Coelho</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="input-field">
+                        <label>Idade:</label>
+                        <input type="number" id="cadIdade" min="0" max="30" placeholder="Idade">
+                    </div>
+                    <div class="input-field">
+                        <label>Peso (kg):</label>
+                        <input type="number" step="0.1" id="cadPeso" min="0" placeholder="Peso">
+                    </div>
+                </div>
+                <button class="btn" onclick="cadastrarAnimalSimulador()">Cadastrar Animal</button>
+                <p style="margin-top: 10px; color: #64748b;">
+                    Animais cadastrados: <strong id="contadorAnimais">0</strong> / 10
+                </p>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="showSection('matrizes')">
+                    Avançar para Matrizes →
+                </button>
+            </div>
+        </section>
+
+        <section id="matrizes" class="section">
+            <h2>🔢 Matrizes: Organizando Agendamentos</h2>
+            
+            <div class="concept-card">
+                <div class="concept-title">Matrizes para Agendamentos</div>
+                <p>Uma matriz é como uma grade ou planilha. Para nossa clínica, usaremos uma matriz 5x3 
+                onde cada linha representa um dia da semana e cada coluna um horário de consulta.</p>
+            </div>
+
+            <div class="code-block"><span class="comment">// Matriz 5x3 para agendamentos</span>
+<span class="comment">// 5 dias (Segunda a Sexta) x 3 horários (Manhã, Tarde, Noite)</span>
+<span class="keyword">struct</span> <span class="type">Animal</span>* agenda[<span class="number">5</span>][<span class="number">3</span>];  <span class="comment">// Matriz de ponteiros</span>
+
+<span class="comment">// Inicializando a agenda com NULL (horários vagos)</span>
+<span class="type">void</span> <span class="function">inicializarAgenda</span>() {
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i < <span class="number">5</span>; i++) {
+        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j < <span class="number">3</span>; j++) {
+            agenda[i][j] = <span class="keyword">NULL</span>;  <span class="comment">// NULL significa horário livre</span>
+        }
+    }
+}
+
+<span class="comment">// Função para agendar consulta</span>
+<span class="type">void</span> <span class="function">agendarConsulta</span>(<span class="type">int</span> numAnimal, <span class="type">int</span> dia, <span class="type">int</span> horario) {
+    <span class="keyword">if</span> (numAnimal < <span class="number">0</span> || numAnimal >= totalAnimais) {
+        <span class="function">printf</span>(<span class="string">"Animal inválido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    <span class="keyword">if</span> (dia < <span class="number">0</span> || dia >= <span class="number">5</span>) {
+        <span class="function">printf</span>(<span class="string">"Dia inválido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    <span class="keyword">if</span> (horario < <span class="number">0</span> || horario >= <span class="number">3</span>) {
+        <span class="function">printf</span>(<span class="string">"Horário inválido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    <span class="keyword">if</span> (agenda[dia][horario] != <span class="keyword">NULL</span>) {
+        <span class="function">printf</span>(<span class="string">"Horário já ocupado!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    
+    agenda[dia][horario] = &animais[numAnimal];
+    <span class="function">printf</span>(<span class="string">"Consulta agendada com sucesso!\n"</span>);
+}</div>
+
+            <h3 style="margin-top: 30px;">📅 Visualização da Agenda:</h3>
+            <div class="interactive-demo">
+                <h4>Agenda Semanal da Clínica:</h4>
+                <div class="schedule-grid" id="scheduleGrid">
+                    <!-- Cabeçalho -->
+                    <div style="font-weight: bold; color: var(--primary);">Dia/Horário</div>
+                    <div style="font-weight: bold; color: var(--primary);">Manhã</div>
+                    <div style="font-weight: bold; color: var(--primary);">Tarde</div>
+                    <div style="font-weight: bold; color: var(--primary);">Noite</div>
+                </div>
+                
+                <h4 style="margin-top: 30px;">Agendar Nova Consulta:</h4>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Animal:</label>
+                        <select id="agendarAnimal">
+                            <option value="">Selecione um animal</option>
+                        </select>
+                    </div>
+                    <div class="input-field">
+                        <label>Dia:</label>
+                        <select id="agendarDia">
+                            <option value="0">Segunda-feira</option>
+                            <option value="1">Terça-feira</option>
+                            <option value="2">Quarta-feira</option>
+                            <option value="3">Quinta-feira</option>
+                            <option value="4">Sexta-feira</option>
+                        </select>
+                    </div>
+                    <div class="input-field">
+                        <label>Horário:</label>
+                        <select id="agendarHorario">
+                            <option value="0">Manhã (8h)</option>
+                            <option value="1">Tarde (14h)</option>
+                            <option value="2">Noite (18h)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" onclick="agendarConsultaSimulador()">Agendar Consulta</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="showSection('ponteiros')">
+                    Avançar para Ponteiros →
+                </button>
+            </div>
+        </section>
+
+        <section id="ponteiros" class="section">
+            <h2>👆 Ponteiros: Otimizando o Uso de Memória</h2>
+            
+            <div class="concept-card">
+                <div class="concept-title">O que são Ponteiros?</div>
+                <p>Ponteiros são variáveis que armazenam endereços de memória. Em vez de copiar dados 
+                inteiros, podemos apenas apontar para onde eles estão. Isso economiza memória e torna 
+                nosso programa mais eficiente!</p>
+            </div>
+
+            <div class="code-block"><span class="comment">// Declaração de ponteiros</span>
+<span class="keyword">struct</span> <span class="type">Animal</span>* ptrAnimal;  <span class="comment">// Ponteiro para Animal</span>
+<span class="type">int</span>* ptrInt;          <span class="comment">// Ponteiro para inteiro</span>
+
+<span class="comment">// Atribuindo endereços</span>
+ptrAnimal = &animais[<span class="number">0</span>];  <span class="comment">// ptrAnimal agora aponta para o primeiro animal</span>
+ptrInt = &totalAnimais;       <span class="comment">// ptrInt aponta para a variável totalAnimais</span>
+
+<span class="comment">// Acessando dados através do ponteiro</span>
+<span class="function">printf</span>(<span class="string">"Nome: %s\n"</span>, ptrAnimal->nome);  <span class="comment">// Usando -> para acessar campos via ponteiro</span>
+<span class="function">printf</span>(<span class="string">"Total: %d\n"</span>, *ptrInt);        <span class="comment">// Usando * para obter o valor apontado</span></div>
+
+            <div class="tip-box">
+                <div class="tip-title">
+                    <span class="tip-icon">💡</span>
+                    Analogia do Professor
+                </div>
+                <p>Um ponteiro é como um atalho no seu computador. Em vez de copiar o arquivo inteiro 
+                para outro lugar, você cria um atalho que aponta para o arquivo original. Mais eficiente!</p>
+            </div>
+
+            <h3 style="margin-top: 30px;">🎮 Entendendo Ponteiros Visualmente:</h3>
+            <div class="interactive-demo">
+                <h4>Simulador de Ponteiros:</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+                    <div>
+                        <h5 style="color: var(--primary); margin-bottom: 15px;">Memória (Dados)</h5>
+                        <div id="memoryView" style="background: #f8fafc; padding: 20px; border-radius: 10px; min-height: 200px;">
+                            <!-- Conteúdo gerado dinamicamente -->
+                        </div>
+                    </div>
+                    <div>
+                        <h5 style="color: var(--primary); margin-bottom: 15px;">Ponteiros (Referências)</h5>
+                        <div id="pointerView" style="background: #f8fafc; padding: 20px; border-radius: 10px; min-height: 200px;">
+                            <!-- Conteúdo gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="simularPonteiros()" style="margin-top: 20px;">
+                    Simular Funcionamento dos Ponteiros
+                </button>
+            </div>
+
+            <h3 style="margin-top: 30px;">📊 Por que usar Ponteiros na Agenda?</h3>
+            <div class="code-block"><span class="comment">// Sem ponteiros (copiando dados)</span>
+<span class="keyword">struct</span> <span class="type">Animal</span> agendaCopiada[<span class="number">5</span>][<span class="number">3</span>];  <span class="comment">// Consome muita memória!</span>
+
+<span class="comment">// Com ponteiros (apenas referências)</span>
+<span class="keyword">struct</span> <span class="type">Animal</span>* agenda[<span class="number">5</span>][<span class="number">3</span>];     <span class="comment">// Muito mais eficiente!</span>
+
+<span class="comment">// Vantagens dos ponteiros:</span>
+<span class="comment">// 1. Economia de memória (só armazena endereços)</span>
+<span class="comment">// 2. Atualizações automáticas (mudar no original reflete em todos)</span>
+<span class="comment">// 3. Flexibilidade (mesmo animal pode ter múltiplos agendamentos)</span></div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="showSection('pratica')">
+                    Praticar Agora →
+                </button>
+            </div>
+        </section>
+
+        <section id="pratica" class="section">
+            <h2>💻 Prática: Juntando Tudo!</h2>
+            
+            <div class="concept-card">
+                <div class="concept-title">Projeto Final: Clínica Veterinária Digital</div>
+                <p>Agora vamos combinar tudo o que aprendemos! Você vai construir o sistema completo, 
+                desde o cadastro até a exibição da agenda semanal.</p>
+            </div>
+
+            <h3>📋 Código Completo do Sistema:</h3>
+            <div class="code-block"><span class="comment">// ===================================================</span>
+<span class="comment">// SISTEMA DE CLÍNICA VETERINÁRIA DIGITAL</span>
+<span class="comment">// ===================================================</span>
+
+<span class="preprocessor">#include</span> <span class="string">&lt;stdio.h&gt;</span>
+<span class="preprocessor">#include</span> <span class="string">&lt;string.h&gt;</span>
+<span class="preprocessor">#include</span> <span class="string">&lt;stdlib.h&gt;</span>
+
+<span class="comment">// 1. Definição da struct Animal</span>
+<span class="keyword">struct</span> <span class="type">Animal</span> {
+    <span class="type">char</span> nome[<span class="number">50</span>];
+    <span class="type">char</span> especie[<span class="number">30</span>];
+    <span class="type">int</span> idade;
+    <span class="type">float</span> peso;
+};
+
+<span class="comment">// 2. Variáveis globais</span>
+<span class="keyword">struct</span> <span class="type">Animal</span> animais[<span class="number">10</span>];
+<span class="keyword">struct</span> <span class="type">Animal</span>* agenda[<span class="number">5</span>][<span class="number">3</span>];
+<span class="type">int</span> totalAnimais = <span class="number">0</span>;
+
+<span class="comment">// 3. Função para cadastrar animal</span>
+<span class="type">void</span> <span class="function">cadastrarAnimal</span>() {
+    <span class="keyword">if</span> (totalAnimais >= <span class="number">10</span>) {
+        <span class="function">printf</span>(<span class="string">"Limite de 10 animais atingido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    
+    <span class="function">printf</span>(<span class="string">"\n=== Cadastro do Animal %d ===\n"</span>, totalAnimais);
+    <span class="function">printf</span>(<span class="string">"Nome: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%s"</span>, animais[totalAnimais].nome);
+    <span class="function">printf</span>(<span class="string">"Espécie: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%s"</span>, animais[totalAnimais].especie);
+    <span class="function">printf</span>(<span class="string">"Idade: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%d"</span>, &animais[totalAnimais].idade);
+    <span class="function">printf</span>(<span class="string">"Peso: "</span>);
+    <span class="function">scanf</span>(<span class="string">"%f"</span>, &animais[totalAnimais].peso);
+    
+    totalAnimais++;
+    <span class="function">printf</span>(<span class="string">"✓ Animal cadastrado com sucesso!\n"</span>);
+}
+
+<span class="comment">// 4. Função para inicializar agenda</span>
+<span class="type">void</span> <span class="function">inicializarAgenda</span>() {
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i < <span class="number">5</span>; i++) {
+        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j < <span class="number">3</span>; j++) {
+            agenda[i][j] = <span class="keyword">NULL</span>;
+        }
+    }
+}
+
+<span class="comment">// 5. Função para agendar consulta</span>
+<span class="type">void</span> <span class="function">agendarConsulta</span>() {
+    <span class="type">int</span> numAnimal, dia, horario;
+    
+    <span class="function">printf</span>(<span class="string">"\n=== Agendar Consulta ===\n"</span>);
+    <span class="function">printf</span>(<span class="string">"Número do animal (0 a %d): "</span>, totalAnimais-<span class="number">1</span>);
+    <span class="function">scanf</span>(<span class="string">"%d"</span>, &numAnimal);
+    <span class="function">printf</span>(<span class="string">"Dia da semana (0-Seg, 1-Ter, 2-Qua, 3-Qui, 4-Sex): "</span>);
+    <span class="function">scanf</span>(<span class="string">"%d"</span>, &dia);
+    <span class="function">printf</span>(<span class="string">"Horário (0-Manhã, 1-Tarde, 2-Noite): "</span>);
+    <span class="function">scanf</span>(<span class="string">"%d"</span>, &horario);
+    
+    <span class="comment">// Validações</span>
+    <span class="keyword">if</span> (numAnimal < <span class="number">0</span> || numAnimal >= totalAnimais) {
+        <span class="function">printf</span>(<span class="string">"❌ Animal inválido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    <span class="keyword">if</span> (dia < <span class="number">0</span> || dia >= <span class="number">5</span>) {
+        <span class="function">printf</span>(<span class="string">"❌ Dia inválido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    <span class="keyword">if</span> (horario < <span class="number">0</span> || horario >= <span class="number">3</span>) {
+        <span class="function">printf</span>(<span class="string">"❌ Horário inválido!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    <span class="keyword">if</span> (agenda[dia][horario] != <span class="keyword">NULL</span>) {
+        <span class="function">printf</span>(<span class="string">"❌ Horário já ocupado!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    
+    agenda[dia][horario] = &animais[numAnimal];
+    <span class="function">printf</span>(<span class="string">"✓ Consulta agendada com sucesso!\n"</span>);
+}
+
+<span class="comment">// 6. Função para exibir agenda</span>
+<span class="type">void</span> <span class="function">exibirAgenda</span>() {
+    <span class="type">char</span>* dias[] = {<span class="string">"Segunda"</span>, <span class="string">"Terça"</span>, <span class="string">"Quarta"</span>, <span class="string">"Quinta"</span>, <span class="string">"Sexta"</span>};
+    <span class="type">char</span>* horarios[] = {<span class="string">"Manhã"</span>, <span class="string">"Tarde"</span>, <span class="string">"Noite"</span>};
+    
+    <span class="function">printf</span>(<span class="string">"\n=== AGENDA SEMANAL ===\n"</span>);
+    <span class="function">printf</span>(<span class="string">"%-10s %-15s %-15s %-15s\n"</span>, <span class="string">"Dia"</span>, <span class="string">"Manhã"</span>, <span class="string">"Tarde"</span>, <span class="string">"Noite"</span>);
+    <span class="function">printf</span>(<span class="string">"------------------------------------------------\n"</span>);
+    
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i < <span class="number">5</span>; i++) {
+        <span class="function">printf</span>(<span class="string">"%-10s"</span>, dias[i]);
+        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j < <span class="number">3</span>; j++) {
+            <span class="keyword">if</span> (agenda[i][j] == <span class="keyword">NULL</span>) {
+                <span class="function">printf</span>(<span class="string">" %-15s"</span>, <span class="string">"[Livre]"</span>);
+            } <span class="keyword">else</span> {
+                <span class="function">printf</span>(<span class="string">" %-15s"</span>, agenda[i][j]->nome);
+            }
+        }
+        <span class="function">printf</span>(<span class="string">"\n"</span>);
+    }
+}
+
+<span class="comment">// 7. Função principal</span>
+<span class="type">int</span> <span class="function">main</span>() {
+    inicializarAgenda();
+    
+    <span class="type">int</span> opcao;
+    <span class="keyword">do</span> {
+        <span class="function">printf</span>(<span class="string">"\n=== CLÍNICA VETERINÁRIA DIGITAL ===\n"</span>);
+        <span class="function">printf</span>(<span class="string">"1. Cadastrar Animal\n"</span>);
+        <span class="function">printf</span>(<span class="string">"2. Agendar Consulta\n"</span>);
+        <span class="function">printf</span>(<span class="string">"3. Exibir Agenda\n"</span>);
+        <span class="function">printf</span>(<span class="string">"0. Sair\n"</span>);
+        <span class="function">printf</span>(<span class="string">"Opção: "</span>);
+        <span class="function">scanf</span>(<span class="string">"%d"</span>, &opcao);
+        
+        <span class="keyword">switch</span>(opcao) {
+            <span class="keyword">case</span> <span class="number">1</span>:
+                cadastrarAnimal();
+                <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">2</span>:
+                agendarConsulta();
+                <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">3</span>:
+                exibirAgenda();
+                <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">0</span>:
+                <span class="function">printf</span>(<span class="string">"Saindo...\n"</span>);
+                <span class="keyword">break</span>;
+            <span class="keyword">default</span>:
+                <span class="function">printf</span>(<span class="string">"Opção inválida!\n"</span>);
+        }
+    } <span class="keyword">while</span> (opcao != <span class="number">0</span>);
+    
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</div>
+
+            <div class="tip-box">
+                <div class="tip-title">
+                    <span class="tip-icon">🎯</span>
+                    Desafio Extra
+                </div>
+                <p>Tente modificar o código para:
+                <br>• Adicionar campo "dono" na struct Animal
+                <br>• Implementar função para cancelar consultas
+                <br>• Salvar dados em arquivo
+                <br>• Adicionar validação de datas reais</p>
+            </div>
+
+            <h3 style="margin-top: 30px;">🎮 Teste o Sistema Completo:</h3>
+            <div class="interactive-demo">
+                <h4>Simulador Interativo do Sistema:</h4>
+                <div id="simuladorSistema">
+                    <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h5 style="color: var(--primary); margin-bottom: 15px;">Console de Saída:</h5>
+                        <div id="consoleOutput" style="background: #0f172a; color: #10b981; padding: 15px; border-radius: 5px; font-family: monospace; min-height: 200px; max-height: 300px; overflow-y: auto;">
+                            $ Sistema pronto para uso...
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn" onclick="simularCadastro()">Cadastrar Animal</button>
+                        <button class="btn" onclick="simularAgendamento()">Agendar Consulta</button>
+                        <button class="btn" onclick="simularExibicao()">Exibir Agenda</button>
+                        <button class="btn" style="background: var(--danger);" onclick="limparConsole()">Limpar Console</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="showSection('quiz')">
+                    Testar Conhecimento →
+                </button>
+            </div>
+        </section>
+
+        <section id="quiz" class="section">
+            <h2>🎯 Quiz: Teste Seu Conhecimento!</h2>
+            
+            <div class="concept-card">
+                <div class="concept-title">Desafie-se!</div>
+                <p>Responda às perguntas abaixo para testar o que você aprendeu sobre structs, 
+                vetores, matrizes e ponteiros em C.</p>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question" id="quizQuestion">
+                    Carregando pergunta...
+                </div>
+                <div class="quiz-options" id="quizOptions">
+                    <!-- Opções serão inseridas dinamicamente -->
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="checkAnswer()">Verificar Resposta</button>
+                    <button class="btn" onclick="nextQuestion()" style="margin-left: 10px;">Próxima Pergunta</button>
+                </div>
+                <div style="margin-top: 20px;">
+                    <strong>Pontuação:</strong> <span id="quizScore">0</span> / <span id="totalQuestions">0</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">🏆 Parabéns pela Conclusão!</h3>
+            <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 30px; border-radius: 15px; margin-top: 20px;">
+                <p style="font-size: 1.1em; line-height: 1.8;">
+                    Você completou a aula interativa sobre estruturas de dados em C! Agora você:
+                </p>
+                <ul style="margin: 20px 0; padding-left: 20px; line-height: 2;">
+                    <li>✅ Entende como criar e manipular structs</li>
+                    <li>✅ Sabe trabalhar com vetores de structs</li>
+                    <li>✅ Domina matrizes para organização de dados</li>
+                    <li>✅ Compreende o poder dos ponteiros</li>
+                    <li>✅ Construiu um sistema completo do zero</li>
+                </ul>
+                <p style="font-weight: 600; color: var(--primary);">
+                    Continue praticando e explorando novos desafios. A programação é uma jornada contínua de aprendizado!
+                </p>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="showAchievement()">
+                    🎉 Ver Conquista
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <div class="achievement" id="achievement">
+        <div class="achievement-icon">🏆</div>
+        <div class="achievement-text">Conquista Desbloqueada!</div>
+        <div style="color: #64748b; margin-top: 5px;">Mestre das Estruturas de Dados</div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let currentSection = 'intro';
+        let animaisCadastrados = [];
+        let agendaSistema = Array(5).fill(null).map(() => Array(3).fill(null));
+        let quizQuestions = [
+            {
+                question: "O que uma struct em C representa?",
+                options: [
+                    "Uma função matemática",
+                    "Uma coleção de variáveis de diferentes tipos",
+                    "Um tipo de loop",
+                    "Um operador lógico"
+                ],
+                correct: 1
+            },
+            {
+                question: "Qual é a principal vantagem de usar ponteiros na agenda?",
+                options: [
+                    "Tornar o código mais lento",
+                    "Economizar memória e permitir referências compartilhadas",
+                    "Complicar o programa",
+                    "Usar mais espaço em disco"
+                ],
+                correct: 1
+            },
+            {
+                question: "Como acessamos um campo de uma struct através de um ponteiro?",
+                options: [
+                    "Usando . (ponto)",
+                    "Usando -> (seta)",
+                    "Usando :: (dois pontos)",
+                    "Usando # (hash)"
+                ],
+                correct: 1
+            },
+            {
+                question: "O que significa NULL em um ponteiro?",
+                options: [
+                    "Valor zero",
+                    "Ponteiro inválido ou não inicializado",
+                    "Endereço de memória máximo",
+                    "Tipo de dado especial"
+                ],
+                correct: 1
+            },
+            {
+                question: "Quantos animais podemos cadastrar no sistema?",
+                options: [
+                    "5",
+                    "10",
+                    "15",
+                    "Ilimitado"
+                ],
+                correct: 1
+            }
+        ];
+        let currentQuestionIndex = 0;
+        let quizScore = 0;
+        let selectedAnswer = -1;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQuizQuestion();
+            updateAnimalSelect();
+            initializeScheduleGrid();
+            setupScrollToTop();
+        });
+
+        // Scroll to top functionality
+        function setupScrollToTop() {
+            const scrollBtn = document.getElementById('scrollToTop');
+            
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    scrollBtn.classList.add('visible');
+                } else {
+                    scrollBtn.classList.remove('visible');
+                }
+            });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Navegação
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentSection = sectionId;
+            
+            // Rolar para o topo quando mudar de seção
+            scrollToTop();
+        }
+
+        // Funcionalidades das seções
+        function criarAnimal() {
+            const nome = document.getElementById('animalNome').value;
+            const especie = document.getElementById('animalEspecie').value;
+            const idade = document.getElementById('animalIdade').value;
+            const peso = document.getElementById('animalPeso').value;
+            
+            if (!nome || !especie || !idade || !peso) {
+                showNotification('Preencha todos os campos!', 'warning');
+                return;
+            }
+            
+            const output = document.getElementById('animalCriado');
+            output.innerHTML = `
+                <div style="background: #d1fae5; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <h4 style="color: #065f46; margin-bottom: 10px;">✅ Animal Criado com Sucesso!</h4>
+                    <p><strong>Nome:</strong> ${nome}</p>
+                    <p><strong>Espécie:</strong> ${especie}</p>
+                    <p><strong>Idade:</strong> ${idade} anos</p>
+                    <p><strong>Peso:</strong> ${peso} kg</p>
+                </div>
+            `;
+            
+            // Limpar campos
+            document.getElementById('animalNome').value = '';
+            document.getElementById('animalEspecie').value = '';
+            document.getElementById('animalIdade').value = '';
+            document.getElementById('animalPeso').value = '';
+            
+            showNotification('Animal cadastrado com sucesso!', 'success');
+        }
+
+        function cadastrarAnimalSimulador() {
+            const nome = document.getElementById('cadNome').value;
+            const especie = document.getElementById('cadEspecie').value;
+            const idade = document.getElementById('cadIdade').value;
+            const peso = document.getElementById('cadPeso').value;
+            
+            if (!nome || !especie || !idade || !peso) {
+                showNotification('Preencha todos os campos!', 'warning');
+                return;
+            }
+            
+            if (animaisCadastrados.length >= 10) {
+                showNotification('Limite de 10 animais atingido!', 'danger');
+                return;
+            }
+            
+            const animal = {
+                id: animaisCadastrados.length,
+                nome: nome,
+                especie: especie,
+                idade: parseInt(idade),
+                peso: parseFloat(peso)
+            };
+            
+            animaisCadastrados.push(animal);
+            updateAnimalList();
+            updateAnimalSelect();
+            
+            // Limpar campos
+            document.getElementById('cadNome').value = '';
+            document.getElementById('cadIdade').value = '';
+            document.getElementById('cadPeso').value = '';
+            
+            showNotification('Animal cadastrado com sucesso!', 'success');
+        }
+
+        function updateAnimalList() {
+            const container = document.getElementById('animaisCadastrados');
+            container.innerHTML = animaisCadastrados.map(animal => `
+                <div class="animal-card">
+                    <div class="animal-name">${animal.nome}</div>
+                    <div class="animal-info">
+                        <div>Espécie: ${animal.especie}</div>
+                        <div>Idade: ${animal.idade} anos</div>
+                        <div>Peso: ${animal.peso} kg</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('contadorAnimais').textContent = animaisCadastrados.length;
+        }
+
+        function updateAnimalSelect() {
+            const select = document.getElementById('agendarAnimal');
+            select.innerHTML = '<option value="">Selecione um animal</option>' +
+                animaisCadastrados.map(animal => 
+                    `<option value="${animal.id}">${animal.nome} (${animal.especie})</option>`
+                ).join('');
+        }
+
+        function initializeScheduleGrid() {
+            const grid = document.getElementById('scheduleGrid');
+            const dias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+            const horarios = ['Manhã', 'Tarde', 'Noite'];
+            
+            // Adicionar linhas para cada dia
+            dias.forEach((dia, diaIndex) => {
+                grid.innerHTML += `
+                    <div style="font-weight: 600; color: var(--dark);">${dia}</div>
+                    <div class="schedule-cell empty" id="cell-${diaIndex}-0">Livre</div>
+                    <div class="schedule-cell empty" id="cell-${diaIndex}-1">Livre</div>
+                    <div class="schedule-cell empty" id="cell-${diaIndex}-2">Livre</div>
+                `;
+            });
+        }
+
+        function agendarConsultaSimulador() {
+            const animalId = document.getElementById('agendarAnimal').value;
+            const dia = parseInt(document.getElementById('agendarDia').value);
+            const horario = parseInt(document.getElementById('agendarHorario').value);
+            
+            if (!animalId) {
+                showNotification('Selecione um animal!', 'warning');
+                return;
+            }
+            
+            if (agendaSistema[dia][horario] !== null) {
+                showNotification('Horário já ocupado!', 'danger');
+                return;
+            }
+            
+            const animal = animaisCadastrados.find(a => a.id == animalId);
+            agendaSistema[dia][horario] = animal;
+            
+            // Atualizar visualização
+            const cell = document.getElementById(`cell-${dia}-${horario}`);
+            cell.textContent = animal.nome;
+            cell.classList.remove('empty');
+            cell.classList.add('occupied');
+            
+            showNotification('Consulta agendada com sucesso!', 'success');
+        }
+
+        function simularPonteiros() {
+            const memoryView = document.getElementById('memoryView');
+            const pointerView = document.getElementById('pointerView');
+            
+            if (animaisCadastrados.length === 0) {
+                showNotification('Cadastre pelo menos um animal primeiro!', 'warning');
+                return;
+            }
+            
+            const animal = animaisCadastrados[0];
+            
+            memoryView.innerHTML = `
+                <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                    <strong>Endereço 0x1000:</strong><br>
+                    Nome: ${animal.nome}<br>
+                    Espécie: ${animal.especie}<br>
+                    Idade: ${animal.idade}<br>
+                    Peso: ${animal.peso}
+                </div>
+                <div style="color: #64748b; font-size: 0.9em;">
+                    Tamanho total: ${sizeof(animal)} bytes
+                </div>
+            `;
+            
+            pointerView.innerHTML = `
+                <div style="background: white; padding: 15px; border-radius: 8px;">
+                    <strong>ptrAnimal:</strong><br>
+                    → 0x1000<br><br>
+                    <strong>Acesso via ponteiro:</strong><br>
+                    ptrAnimal->nome = "${animal.nome}"<br>
+                    ptrAnimal->idade = ${animal.idade}
+                </div>
+            `;
+            
+            showNotification('Simulação de ponteiros executada!', 'success');
+        }
+
+        function sizeof(obj) {
+            // Simulação do tamanho em bytes
+            return 50 + 30 + 4 + 4; // nome + especie + idade + peso
+        }
+
+        // Simulador do sistema completo
+        function simularCadastro() {
+            const output = document.getElementById('consoleOutput');
+            const num = animaisCadastrados.length;
+            
+            if (num >= 10) {
+                output.innerHTML += '\n$ Limite de 10 animais atingido!';
+                return;
+            }
+            
+            output.innerHTML += `\n$ === Cadastro do Animal ${num} ===`;
+            output.innerHTML += '\n$ Nome: Simba';
+            output.innerHTML += '\n$ Espécie: Gato';
+            output.innerHTML += '\n$ Idade: 2';
+            output.innerHTML += '\n$ Peso: 4.5';
+            output.innerHTML += '\n$ ✓ Animal cadastrado com sucesso!';
+            
+            animaisCadastrados.push({
+                id: num,
+                nome: 'Simba',
+                especie: 'Gato',
+                idade: 2,
+                peso: 4.5
+            });
+            
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function simularAgendamento() {
+            const output = document.getElementById('consoleOutput');
+            
+            output.innerHTML += '\n$ === Agendar Consulta ===';
+            output.innerHTML += '\n$ Número do animal: 0';
+            output.innerHTML += '\n$ Dia da semana: 1 (Terça)';
+            output.innerHTML += '\n$ Horário: 0 (Manhã)';
+            output.innerHTML += '\n$ ✓ Consulta agendada com sucesso!';
+            
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function simularExibicao() {
+            const output = document.getElementById('consoleOutput');
+            
+            output.innerHTML += '\n$ === AGENDA SEMANAL ===';
+            output.innerHTML += '\n$ Dia        Manhã          Tarde          Noite';
+            output.innerHTML += '\n$ ------------------------------------------------';
+            output.innerHTML += '\n$ Segunda    [Livre]        [Livre]        [Livre]';
+            output.innerHTML += '\n$ Terça      Simba          [Livre]        [Livre]';
+            output.innerHTML += '\n$ Quarta     [Livre]        [Livre]        [Livre]';
+            output.innerHTML += '\n$ Quinta     [Livre]        [Livre]        [Livre]';
+            output.innerHTML += '\n$ Sexta      [Livre]        [Livre]        [Livre]';
+            
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function limparConsole() {
+            document.getElementById('consoleOutput').innerHTML = '$ Console limpo...';
+        }
+
+        // Quiz
+        function loadQuizQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                showQuizResults();
+                return;
+            }
+            
+            const question = quizQuestions[currentQuestionIndex];
+            document.getElementById('quizQuestion').textContent = 
+                `Pergunta ${currentQuestionIndex + 1}: ${question.question}`;
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = question.options.map((option, index) => `
+                <div class="quiz-option" onclick="selectQuizOption(${index})" id="option-${index}">
+                    ${option}
+                </div>
+            `).join('');
+            
+            document.getElementById('totalQuestions').textContent = quizQuestions.length;
+            selectedAnswer = -1;
+        }
+
+        function selectQuizOption(index) {
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            document.getElementById(`option-${index}`).classList.add('selected');
+            selectedAnswer = index;
+        }
+
+        function checkAnswer() {
+            if (selectedAnswer === -1) {
+                showNotification('Selecione uma resposta!', 'warning');
+                return;
+            }
+            
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedAnswer === question.correct;
+            
+            if (isCorrect) {
+                document.getElementById(`option-${selectedAnswer}`).classList.add('correct');
+                quizScore++;
+                document.getElementById('quizScore').textContent = quizScore;
+                showNotification('Resposta correta! 🎉', 'success');
+            } else {
+                document.getElementById(`option-${selectedAnswer}`).classList.add('incorrect');
+                document.getElementById(`option-${question.correct}`).classList.add('correct');
+                showNotification('Resposta incorreta. Tente novamente!', 'danger');
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuizQuestion();
+        }
+
+        function showQuizResults() {
+            const percentage = (quizScore / quizQuestions.length) * 100;
+            const message = percentage >= 80 ? 'Excelente!' : 
+                           percentage >= 60 ? 'Bom trabalho!' : 
+                           'Continue estudando!';
+            
+            document.getElementById('quizQuestion').textContent = `Quiz Concluído! ${message}`;
+            document.getElementById('quizOptions').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <h3 style="font-size: 2em; color: var(--primary);">${quizScore}/${quizQuestions.length}</h3>
+                    <p style="font-size: 1.2em;">Acertos: ${percentage.toFixed(0)}%</p>
+                </div>
+            `;
+        }
+
+        // Notificações e conquistas
+        function showNotification(message, type = 'info') {
+            const colors = {
+                success: '#15803d',
+                warning: '#d97706',
+                danger: '#b91c1c',
+                info: '#1e40af'
+            };
+            
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${colors[type]};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                z-index: 1003;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function showAchievement() {
+            const achievement = document.getElementById('achievement');
+            achievement.classList.add('show');
+            
+            setTimeout(() => {
+                achievement.classList.remove('show');
+            }, 5000);
+        }
+
+        // Adicionar animações CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+            
+            .quiz-option.selected {
+                border-color: var(--primary) !important;
+                background: #e0e7ff !important;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
